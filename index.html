@@ -6,17 +6,10 @@
   <title>じぶんのサイト</title>
 
   <script async src="https://www.googletagmanager.com/gtm.js?id=GTM-MZNPMBZL"></script>
-<script>
-  window.dataLayer = window.dataLayer || [];
-  function gtag(){dataLayer.push(arguments);}
-  gtag('js', new Date());
-</script>
-
   <script>
     window.dataLayer = window.dataLayer || [];
     function gtag(){dataLayer.push(arguments);}
     gtag('js', new Date());
-    gtag('config', 'G-XXXXXXXXXX');
   </script>
 
   <style>
@@ -145,20 +138,6 @@
       font-weight: bold;
       font-size: 14px;
     }
-
-    .blog-box {
-      margin-top: 32px;
-      padding-top: 20px;
-      border-top: 2px solid #999;
-    }
-
-    .post {
-      background: rgba(255, 255, 255, 0.94);
-      color: #111;
-      border: 1px solid #ccc;
-      padding: 10px;
-      margin-top: 10px;
-    }
   </style>
 </head>
 <body>
@@ -189,15 +168,6 @@
 
   <!-- アイテム一覧（JSで自動表示） -->
   <div class="grid" id="grid"></div>
-
-  <!-- 毎日更新ブログ（ブラウザに保存される簡易版） -->
-  <div class="blog-box">
-    <h2>今日のブログ</h2>
-    <input id="blogTitle" placeholder="タイトル" />
-    <input id="blogBody" placeholder="本文" />
-    <button onclick="addPost()">投稿</button>
-    <div id="blogList"></div>
-  </div>
 
   <script>
     // ★【編集③】共通クーポンの設定
@@ -312,31 +282,8 @@
       }).join("");
     }
 
-    // ブログ投稿（localStorage保存）
-    function loadPosts() {
-      const posts = JSON.parse(localStorage.getItem("posts") || "[]");
-      document.getElementById("blogList").innerHTML = posts.map(p => `
-        <div class="post"><strong>${p.date} ${p.title}</strong><p>${p.body}</p></div>
-      `).join("");
-    }
-
-    function addPost() {
-      const title = document.getElementById("blogTitle").value.trim();
-      const body = document.getElementById("blogBody").value.trim();
-      if (!title || !body) return;
-
-      const posts = JSON.parse(localStorage.getItem("posts") || "[]");
-      posts.unshift({ date: new Date().toLocaleDateString("ja-JP"), title, body });
-      localStorage.setItem("posts", JSON.stringify(posts));
-
-      document.getElementById("blogTitle").value = "";
-      document.getElementById("blogBody").value = "";
-      loadPosts();
-    }
-
     // 最初の表示
     changeCat("all");
-    loadPosts();
   </script>
 </body>
 </html>
