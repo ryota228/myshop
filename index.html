@@ -1,0 +1,338 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>じぶんのサイト</title>
+
+  <!-- ★【編集①】Googleアナリティクス（GA4）
+       自分の測定ID（G-XXXXXXXXXX）に書き換えると、アクセス数とメルカリクリックがGA4に飛ぶ -->
+  <script async src="https://www.googletagmanager.com/gtag/js?id=G-XXXXXXXXXX"></script>
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){dataLayer.push(arguments);}
+    gtag('js', new Date());
+    gtag('config', 'G-XXXXXXXXXX');
+  </script>
+
+  <style>
+    body {
+      margin: 0;
+      padding: 20px;
+      font-family: sans-serif;
+      background: #f5f5f5;
+      color: #111;
+      min-height: 100vh;
+      overflow-x: hidden;
+      position: relative;
+    }
+
+    /* ★【編集②】カテゴリーごとの見た目（色・背景）を変える場所 */
+    body.apparel { background: #111; color: #fff; }          /* 洋服：黒系 */
+    body.cards   { background: #1a1f36; color: #eef; }        /* トレカ：紺系 */
+    body.goods   { background: #faf7f2; color: #332e28; }     /* 雑貨：ベージュ系 */
+    body.other   { background: #fff45c; color: #111; }        /* その他：派手め */
+
+    /* ★ 背景の透かしレイヤー（スライド・スクロールで動く） */
+    .bg-watermark {
+      position: fixed;
+      inset: -40px;
+      z-index: -1;
+      background-position: center;
+      background-repeat: no-repeat;
+      background-size: cover;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.4s ease, transform 0.15s ease-out;
+      will-change: transform;
+    }
+
+    /* 洋服ページ：huku.jpg を透かし表示 */
+    body.apparel .bg-watermark {
+      background-image: url("images/huku.jpg");
+      opacity: 0.18;
+      filter: grayscale(40%);
+    }
+
+    /* トレカページ：doragon.jpg を透かし表示 */
+    body.cards .bg-watermark {
+      background-image: url("images/doragon.jpg");
+      opacity: 0.25;
+      filter: contrast(1.1);
+    }
+
+    /* 初回限定・共通クーポンバナー */
+    .coupon-banner {
+      background: rgba(17, 17, 17, 0.92);
+      color: #fff;
+      border: 2px dashed #ff4757;
+      padding: 12px 16px;
+      margin: 12px 0 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .coupon-banner strong {
+      color: #ffdf5d;
+      font-size: 16px;
+      letter-spacing: 1px;
+    }
+
+    .coupon-banner button {
+      padding: 6px 12px;
+      background: #ff4757;
+      color: #fff;
+      border: none;
+      font-weight: bold;
+      cursor: pointer;
+    }
+
+    .tabs button {
+      padding: 8px 14px;
+      margin-right: 6px;
+      margin-bottom: 16px;
+      cursor: pointer;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+      gap: 14px;
+    }
+
+    .card {
+      background: rgba(255, 255, 255, 0.94);
+      color: #111;
+      border: 1px solid #ccc;
+      padding: 10px;
+    }
+
+    .card img {
+      width: 100%;
+      aspect-ratio: 1 / 1;
+      object-fit: cover;
+      display: block;
+      margin-bottom: 8px;
+    }
+
+    .price-old {
+      text-decoration: line-through;
+      color: #888;
+      font-size: 13px;
+      margin-right: 6px;
+    }
+
+    .price-new {
+      color: #e60012;
+      font-weight: bold;
+      font-size: 16px;
+    }
+
+    .mercari-btn {
+      display: inline-block;
+      margin-top: 8px;
+      padding: 6px 10px;
+      background: #ff0211;
+      color: #fff;
+      text-decoration: none;
+      font-weight: bold;
+      font-size: 14px;
+    }
+
+    .blog-box {
+      margin-top: 32px;
+      padding-top: 20px;
+      border-top: 2px solid #999;
+    }
+
+    .post {
+      background: rgba(255, 255, 255, 0.94);
+      color: #111;
+      border: 1px solid #ccc;
+      padding: 10px;
+      margin-top: 10px;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- スライド／スクロールで動く透かし背景 -->
+  <div class="bg-watermark" id="bgWatermark"></div>
+
+  <h1>じぶんのサイト</h1>
+
+  <!-- 初回限定・共通クーポン（上部表示） -->
+  <div class="coupon-banner">
+    <div>
+      🎉 <strong>初回限定 10%OFF クーポン：</strong>
+      <strong id="couponCodeText">FIRST10</strong><br>
+      <small>※メルカリのコメント欄でこのコードを伝えてくれたら10%オフ！</small>
+    </div>
+    <button onclick="copyCoupon()">コードをコピー</button>
+  </div>
+
+  <!-- カテゴリー切り替えボタン -->
+  <div class="tabs">
+    <button onclick="changeCat('all')">全部</button>
+    <button onclick="changeCat('apparel')">洋服</button>
+    <button onclick="changeCat('cards')">トレカ</button>
+    <button onclick="changeCat('goods')">雑貨</button>
+    <button onclick="changeCat('other')">その他</button>
+  </div>
+
+  <!-- アイテム一覧（JSで自動表示） -->
+  <div class="grid" id="grid"></div>
+
+  <!-- 毎日更新ブログ（ブラウザに保存される簡易版） -->
+  <div class="blog-box">
+    <h2>今日のブログ</h2>
+    <input id="blogTitle" placeholder="タイトル" />
+    <input id="blogBody" placeholder="本文" />
+    <button onclick="addPost()">投稿</button>
+    <div id="blogList"></div>
+  </div>
+
+  <script>
+    // ★【編集③】共通クーポンの設定
+    const COMMON_COUPON = "FIRST10";
+    const COMMON_DISCOUNT_RATE = 0.1; // 10%オフ（0.1）。割引をやめるときは 0
+
+    // ★【編集④】売るアイテムを追加・変更する場所
+    const items = [
+      {
+        name: "迷彩 クロスモチーフ ビーニー",
+        cat: "apparel",
+        price: 1940,
+        img: "images/beanie.jpg",
+        url: "https://jp.mercari.com/item/m17084346002"
+      },
+      {
+        name: "十字架 クロス ネックレス",
+        cat: "apparel",
+        price: 1110,
+        img: "images/10zi.jpg",
+        url: "https://jp.mercari.com/item/m27123992524"
+      },
+      {
+        name: "テストトレカ",
+        cat: "cards",
+        price: 3000,
+        img: "https://placehold.co/400x400?text=TEST+CARD",
+        url: "https://jp.mercari.com/"
+      },
+      {
+        name: "テスト雑貨",
+        cat: "goods",
+        price: 2000,
+        img: "https://placehold.co/400x400?text=TEST+GOODS",
+        url: "https://jp.mercari.com/"
+      },
+      {
+        name: "テストその他",
+        cat: "other",
+        price: 1000,
+        img: "https://placehold.co/400x400?text=TEST+OTHER",
+        url: "https://jp.mercari.com/"
+      }
+    ];
+
+    document.getElementById("couponCodeText").textContent = COMMON_COUPON;
+
+    // 透かし背景をスライド（スクロール・マウス移動）で動かす
+    const watermark = document.getElementById("bgWatermark");
+    let mouseX = 0, mouseY = 0;
+
+    function updateWatermark() {
+      const scrollY = window.scrollY || 0;
+      const shiftY = scrollY * -0.15 + mouseY;
+      watermark.style.transform = `translate(${mouseX}px, ${shiftY}px) scale(1.06)`;
+    }
+
+    window.addEventListener("scroll", updateWatermark, { passive: true });
+    window.addEventListener("mousemove", (e) => {
+      mouseX = (e.clientX / window.innerWidth - 0.5) * -28;
+      mouseY = (e.clientY / window.innerHeight - 0.5) * -20;
+      updateWatermark();
+    });
+    // スマホの指スライドでも少し動く
+    window.addEventListener("touchmove", (e) => {
+      if (!e.touches[0]) return;
+      mouseX = (e.touches[0].clientX / window.innerWidth - 0.5) * -24;
+      updateWatermark();
+    }, { passive: true });
+
+    // GA4へメルカリクリックを送信
+    function trackMercariClick(itemName, url) {
+      if (typeof gtag === "function") {
+        gtag("event", "mercari_click", {
+          item_name: itemName,
+          link_url: url
+        });
+      }
+    }
+
+    // 共通クーポンをコピー
+    function copyCoupon() {
+      navigator.clipboard.writeText(COMMON_COUPON);
+      alert("初回限定クーポン「" + COMMON_COUPON + "」をコピーしました！メルカリのコメント欄で伝えてね。");
+    }
+
+    // カテゴリー切り替え＆描画
+    function changeCat(cat) {
+      document.body.className = cat === "all" ? "" : cat;
+      const list = cat === "all" ? items : items.filter(i => i.cat === cat);
+
+      if (typeof gtag === "function") {
+        gtag("event", "category_view", { category: cat });
+      }
+
+      document.getElementById("grid").innerHTML = list.map(item => {
+        const discountedPrice = Math.floor(item.price * (1 - COMMON_DISCOUNT_RATE));
+        const priceHtml = COMMON_DISCOUNT_RATE > 0
+          ? `<span class="price-old">¥${item.price.toLocaleString()}</span><span class="price-new">¥${discountedPrice.toLocaleString()}</span>`
+          : `<div>¥${item.price.toLocaleString()}</div>`;
+
+        return `
+          <div class="card">
+            <img src="${item.img}" alt="${item.name}">
+            <div><strong>${item.name}</strong></div>
+            <div>${priceHtml}</div>
+            <a class="mercari-btn" href="${item.url}" target="_blank" rel="noopener" onclick="trackMercariClick('${item.name.replace(/'/g, "\\'")}', '${item.url}')">
+              メルカリで見る
+            </a>
+          </div>
+        `;
+      }).join("");
+    }
+
+    // ブログ投稿（localStorage保存）
+    function loadPosts() {
+      const posts = JSON.parse(localStorage.getItem("posts") || "[]");
+      document.getElementById("blogList").innerHTML = posts.map(p => `
+        <div class="post"><strong>${p.date} ${p.title}</strong><p>${p.body}</p></div>
+      `).join("");
+    }
+
+    function addPost() {
+      const title = document.getElementById("blogTitle").value.trim();
+      const body = document.getElementById("blogBody").value.trim();
+      if (!title || !body) return;
+
+      const posts = JSON.parse(localStorage.getItem("posts") || "[]");
+      posts.unshift({ date: new Date().toLocaleDateString("ja-JP"), title, body });
+      localStorage.setItem("posts", JSON.stringify(posts));
+
+      document.getElementById("blogTitle").value = "";
+      document.getElementById("blogBody").value = "";
+      loadPosts();
+    }
+
+    // 最初の表示
+    changeCat("all");
+    loadPosts();
+  </script>
+</body>
+</html>
